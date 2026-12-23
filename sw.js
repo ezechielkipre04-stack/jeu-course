@@ -1,4 +1,4 @@
-const CACHE='circuit-sprint-pwa-v1';
+const CACHE='circuit-sprint-pwa-v2';
 const ENGINE='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>{

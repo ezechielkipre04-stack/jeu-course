@@ -7,7 +7,7 @@ Le moteur 3D est téléchargé depuis cdnjs et mis en cache pour les visites hor
 Android : utilisez Installer l’application dans le garage ou le menu du navigateur.
 iPhone : dans Safari, utilisez Partager puis Ajouter à l’écran d’accueil.
 
-Pour conduire avec le téléphone, ouvrez le jeu en mode paysage, activez le volant,
+Pour conduire avec le téléphone, tenez-le en portrait ou en paysage, activez le volant,
 autorisez les capteurs si demandé et appuyez sur Calibrer en tenant le téléphone droit.
 Inclinez le téléphone à gauche ou à droite. Gaz et frein restent tactiles.
 Les flèches tactiles restent disponibles si le capteur est indisponible.

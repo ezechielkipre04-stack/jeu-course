@@ -509,9 +509,10 @@ function step(dt){
  p.lat+=lateral*dt;
  const off=Math.max(0,Math.abs(p.lat)-half+.5);
  if(off>0){
-  // Grass limits high speeds while preserving acceleration and steering at low speed.
-  const excess=Math.max(0,Math.abs(p.speed)-24);
-  p.speed-=Math.sign(p.speed)*Math.min(Math.abs(p.speed),excess*1.5*dt);
+  // Gentle rolling resistance on grass, blended across the edge of the road.
+  const grassAmount=Math.min(1,off/2);
+  const drag=(.35+Math.abs(p.speed)*.008)*grassAmount;
+  p.speed-=Math.sign(p.speed)*Math.min(Math.abs(p.speed),drag*dt);
   p.lat=Math.max(-half-5,Math.min(half+5,p.lat));
  }
  p.heading+=((-steer*.24+path.curvature*p.speed*.16)-p.heading)*Math.min(1,dt*7);
@@ -561,12 +562,13 @@ function chase(dt){
   camera.position.copy(pos).add(V(Math.sin(t)*7,2.8,Math.cos(t)*7));
   camera.lookAt(pos.x,pos.y+1,pos.z);camera.fov=43;camera.updateProjectionMatrix();camReady=false;return;
  }
- const distance=camMode===0?8.3:camMode===1?4.2:12.5,height=camMode===0?3.3:camMode===1?1.7:5.4;
+ const portrait=innerWidth<innerHeight;
+ const distance=(camMode===0?8.3:camMode===1?4.2:12.5)*(portrait?1.27:1),height=(camMode===0?3.3:camMode===1?1.7:5.4)*(portrait?1.12:1);
  desired.copy(pos).addScaledVector(a.t,-distance);desired.y=height;
  if(!camReady){camPos.copy(desired);camReady=true}
  else camPos.lerp(desired,1-Math.exp(-dt*6));
  camera.position.copy(camPos);look.copy(pos).addScaledVector(a.t,camMode===1?6:3);look.y=1.0;
- camera.lookAt(look);camera.fov=60+Math.min(9,p.speed*.12);camera.updateProjectionMatrix();
+ camera.lookAt(look);camera.fov=(portrait?70:60)+Math.min(9,Math.abs(p.speed)*.12);camera.updateProjectionMatrix();
 }
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
 window.addEventListener('resize',resize);resize();
@@ -683,6 +685,21 @@ mobileStyle.textContent=`
 body.tiltOn .touch>div:first-child{display:none}
 @media(pointer:fine) and (min-width:900px){#mobilePanel{display:none}}
 @media(max-height:550px){.dialog{max-height:92dvh;overflow:auto;padding:14px}.dialog h1{font-size:27px}.dialog p{margin:6px 0}.spec{margin:8px 0}#mobilePanel{top:auto;bottom:145px;right:10px}}
+@media(orientation:portrait) and (max-width:800px){
+ html,body,#world{width:100%;height:100%;height:100dvh}
+ #hud{padding:max(8px,env(safe-area-inset-top)) 8px 8px}
+ .stats{gap:8px}.stats .num{font-size:20px}.eyebrow{font-size:9px;letter-spacing:.08em}
+ #map{width:82px;height:62px}.panel{padding:7px}
+ #controls{top:92px;right:8px;max-width:calc(100% - 16px)}
+ #controls button{font-size:12px;padding:7px 9px}
+ #mobilePanel{top:132px;right:8px;bottom:auto;max-width:200px}
+ .touch{bottom:max(10px,env(safe-area-inset-bottom));left:8px;right:8px}
+ .touch button{min-width:46px;min-height:54px;padding:8px}
+ .bottom{margin-bottom:70px!important}.bottom .panel:last-child{display:none}
+ #nitroHud{bottom:140px;left:8px}#nitroTouch{bottom:82px;right:8px}
+ .dialog{max-height:90dvh;overflow:auto;padding:16px}
+ #garagePanel{bottom:max(12px,env(safe-area-inset-bottom));flex-wrap:wrap}
+}
 `;
 document.head.append(mobileStyle);
 const mobilePanel=document.createElement('div');mobilePanel.id='mobilePanel';
